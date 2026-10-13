@@ -121,13 +121,18 @@ export const ByokProviderModalContent = ({
     if (!formData.provider) {
       return
     }
-    // The server skips providers without a key, so one saved without it would never be used
     const apiKey = formData.apiKey?.trim()
     if (!apiKey) {
       setIsApiKeyMissing(true)
       return
     }
-    onSave({ ...formData, apiKey })
+    const finalAvailableModels =
+      availableModels.length > 0 ? availableModels : provider?.availableModels
+    onSave({
+      ...formData,
+      apiKey,
+      availableModels: finalAvailableModels,
+    })
   }
 
   return (
