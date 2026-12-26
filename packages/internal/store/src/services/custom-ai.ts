@@ -18,7 +18,7 @@ interface GeminiGenerateResponse {
   }>
 }
 
-interface LocalByokProvider {
+export interface LocalByokProvider {
   provider: string
   baseURL?: string | null
   apiKey?: string | null
@@ -55,7 +55,21 @@ function cleanModelName(model?: string | null): string {
   return trimmed
 }
 
+let runtimeByokProviders: LocalByokProvider[] | null = null
+
+/**
+ * The desktop UI keeps BYOK providers in web storage, which React Native does not have. Native apps
+ * push the providers they persisted themselves here; pass null to fall back to the web storage path.
+ */
+export function setRuntimeByokProviders(providers: LocalByokProvider[] | null) {
+  runtimeByokProviders = providers
+}
+
 function getUIByokProviders(): LocalByokProvider[] {
+  // Native apps have no web storage: they hand their saved providers over at startup instead
+  if (runtimeByokProviders) {
+    return runtimeByokProviders.filter((p) => Boolean(p.apiKey?.trim()))
+  }
   if (typeof window === "undefined" || !window.localStorage) {
     return []
   }

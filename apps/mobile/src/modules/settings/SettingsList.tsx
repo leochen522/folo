@@ -38,6 +38,7 @@ import { AboutScreen } from "./routes/About"
 import { AccountScreen } from "./routes/Account"
 import { ActionsScreen } from "./routes/Actions"
 import { AppearanceScreen } from "./routes/Appearance"
+import { CustomAIScreen } from "./routes/CustomAI"
 import { DataScreen } from "./routes/Data"
 import { FeedsScreen } from "./routes/Feeds"
 import { GeneralScreen } from "./routes/General"
@@ -51,6 +52,7 @@ type SettingsNavigationTranslationKey =
   | "titles.general"
   | "titles.notifications"
   | "titles.appearance"
+  | "titles.custom_ai"
   | "titles.spotlight"
   | "titles.data_control"
   | "titles.account"
@@ -110,6 +112,14 @@ const SettingGroupNavigationLinks: GroupNavigationLink[] = [
       navigation.pushControllerView(AppearanceScreen)
     },
     iconBackgroundColor: "#8B5CF6",
+  },
+  {
+    translationKey: "titles.custom_ai",
+    icon: Magic2CuteFiIcon,
+    onPress: ({ navigation }) => {
+      navigation.pushControllerView(CustomAIScreen)
+    },
+    iconBackgroundColor: "#0EA5E9",
   },
   {
     translationKey: "titles.spotlight",

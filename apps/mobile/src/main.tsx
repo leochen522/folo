@@ -22,6 +22,7 @@ import { BottomTabProvider } from "./components/layouts/tabbar/BottomTabProvider
 import { ReactNativeTab } from "./components/layouts/tabbar/ReactNativeTab"
 import { Lightbox } from "./components/ui/lightbox/Lightbox"
 import { initializeApp } from "./initialize"
+import { syncCustomAIProviders } from "./atoms/settings/custom-ai"
 import { followApi } from "./lib/api-client"
 import { authClient } from "./lib/auth"
 import { initializeI18n } from "./lib/i18n"
@@ -52,6 +53,7 @@ enableFreeze(true)
 })
 
 initializeApp()
+syncCustomAIProviders()
 registerSitemap()
 initializeI18n()
 registerRootComponent(RootComponent)
