@@ -87,7 +87,13 @@ function getUIByokProvider(preferredModel?: string | null): LocalByokProvider | 
   if (providers.length === 0) return null
 
   let targetModel = preferredModel?.trim()
-  if (!targetModel && typeof window !== "undefined") {
+  // React Native exposes a `window` shim without localStorage, so the web storage check comes first
+  if (
+    !targetModel &&
+    !runtimeByokProviders &&
+    typeof window !== "undefined" &&
+    window.localStorage
+  ) {
     const rawModel = window.localStorage.getItem("follow:ai-chat-model")
     if (rawModel) {
       targetModel = (JSON.parse(rawModel) as { selectedModel?: string })?.selectedModel?.trim()
