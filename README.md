@@ -5,7 +5,18 @@
 
 ---
 
+## 📦 iOS 侧载安装包（分支 `build-064`）
+
+> 本分支把基线升到上游 `dev`（**0.6.4**），并把 BYOK 补齐到移动端。构建原理、更新明细与校验值见 **[BUILD_AND_RELEASE.md](./BUILD_AND_RELEASE.md)**，可安装的未签名 IPA 见 **[Releases](../../releases/latest)**。
+
+- **构建方式**：GitHub Actions（`macos-26`）编译出**未签名** IPA → 手机端用 LiveContainer / SideStore 自签安装，无需 Apple 开发者账号
+- **本次新增**：iOS「设置 → 自定义 AI」，AI 摘要 / 翻译直连你自己配置的 OpenAI 兼容接口（OneAPI / NewAPI / Ollama 等）
+- **已知边界**：服务端 402 类限制（RSSHub 付费路由、订阅上限等）无法在客户端解除；容器内 Sign in with Apple、推送通知不可用
+
+---
+
 ## 目录
+0. [iOS 侧载安装包（构建思路与更新说明）](#-ios-侧载安装包分支-build-064)
 1. [原版 Folo 存在的问题](#1-原版-folo-存在的问题)
 2. [为什么 Fork 进行定制修改](#2-为什么-fork-进行定制修改)
 3. [解锁的原版付费功能清单与权益对照](#3-解锁的原版付费功能清单与权益对照)
