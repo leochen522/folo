@@ -1,0 +1,113 @@
+name: Build unsigned iOS IPA
+
+on:
+  push:
+    branches:
+      - custom
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: folo-ipa-unsigned
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build unsigned IPA (macOS)
+    runs-on: macos-26
+    timeout-minutes: 330
+    env:
+      PROFILE: production
+      CI: "1"
+      EAS_BUILD_DISABLE_EXPO_DOCTOR_STEP: "1"
+      EAS_NO_FROZEN_LOCKFILE: "1"
+      HUSKY: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          sw_vers
+          xcodebuild -version
+          echo "---"
+          pod --version || echo "cocoapods missing"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.5.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --child-concurrency=1
+
+      - name: Build RN web renderer assets
+        run: pnpm --dir apps/mobile/web-app build --outDir "${{ github.workspace }}/out/rn-web/html-renderer"
+
+      - name: Pod install
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          pod install 2>&1 | tee pod-install.log
+
+      - name: Build unsigned app
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace Folo.xcworkspace \
+            -scheme Folo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build 2>&1 | tee xcodebuild.log
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH=$(ls -d apps/mobile/ios/build/Build/Products/Release-iphoneos/*.app | head -1)
+          echo "app bundle: $APP_PATH"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry Folo-unsigned.ipa Payload
+          ls -lh Folo-unsigned.ipa
+          unzip -l Folo-unsigned.ipa | head -20
+
+      - name: Upload IPA artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: folo-unsigned-ipa
+          path: |
+            Folo-unsigned.ipa
+            apps/mobile/ios/xcodebuild.log
+            apps/mobile/ios/pod-install.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish IPA to release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f Folo-unsigned.ipa ]; then
+            TAG="ipa-${GITHUB_RUN_NUMBER}"
+            gh release create "$TAG" Folo-unsigned.ipa \
+              --title "Folo unsigned IPA ${TAG}" \
+              --notes "Unsigned device build from ${GITHUB_SHA} (run ${GITHUB_RUN_NUMBER})" || true
+          else
+            echo "no ipa produced, skip release"
+          fi
