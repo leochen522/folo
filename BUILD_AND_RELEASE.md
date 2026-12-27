@@ -46,6 +46,8 @@ iOS 应用**必须**在 macOS + Xcode 上编译，而本机是 Windows、没有 
 
 另外，向任意分支推送都会触发仓库自带的 `Build Desktop` / `Build Android` / `Build iOS` 工作流，它们需要仓库 secrets，会白占 macOS 并发槽位，建议手动取消。
 
+为对冲容量问题，流水线曾用 `macos-26` 与 `macos-15` 双镜像竞速。实测结论：`macos-26`（Xcode 26）能完整编出包，`macos-15`（Xcode 16）在 `xcodebuild` 阶段报 `Could not resolve package dependencies` 失败，因此现恢复为只跑 `macos-26`，靠自动重试解决排队超时。
+
 ---
 
 ## 2. 本版（0.6.4）的个性化更新
@@ -97,12 +99,20 @@ iOS 应用**必须**在 macOS + Xcode 上编译，而本机是 Windows、没有 
 
 ---
 
-## 5. 当前构建校验信息
+## 5. 更新记录
+
+| 版本 | 内容 |
+| --- | --- |
+| `v0.6.4-custom.2` | **修复**点 AI 摘要必现的 `Cannot read property 'getItem' of undefined`：`getUIByokProvider()` 原先只判断 `window` 存在，而 React Native 的 `window` 壳子没有 `localStorage`；现改为判断 `localStorage` 本身，并在移动端注入配置后跳过 web 存储查找 |
+| `v0.6.4-custom.1` | 0.6.4 基线上重建 + 移动端 BYOK（设置页 / 注入点 / 启动同步 / 三语文案）；已知问题：点 AI 摘要崩溃 |
+| 0.5.11 构建 | 早期版本，仅桌面端定制生效，不含移动端 BYOK，已归档 |
+
+## 6. 当前构建校验信息
 
 | 项 | 值 |
 | --- | --- |
-| 文件名 | `Folo-unsigned-0.6.4.ipa` |
+| 文件名 | `Folo-unsigned-0.6.4-r2.ipa` |
 | 大小 | 22.9 MB |
-| SHA256 | `7EFA2A7A5F215AFDE09D9695FFBB12EE97591615CC572D7D147E1A712728D5A8` |
+| SHA256 | `3DAB6D5AF9F85AC8BE8FD379C3FB158DCBF97E92676DD51797D5E15A1CCC1C8A` |
 | Bundle ID / 版本 | `is.follow` / `0.6.4 (19)` |
 | 架构 / 签名 | arm64 / 无 `_CodeSignature`、无 mobileprovision（未签名） |

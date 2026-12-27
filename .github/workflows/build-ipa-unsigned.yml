@@ -15,14 +15,10 @@ concurrency:
 
 jobs:
   build:
-    name: Build unsigned IPA (${{ matrix.image }})
-    # Both images race for whichever pool has capacity first: macOS runner capacity
-    # regularly times a queued job out after 15 minutes without a single step running.
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [macos-26, macos-15]
-    runs-on: ${{ matrix.image }}
+    name: Build unsigned IPA (macOS)
+    # macos-26 is the only image that builds this project (Xcode 16 / macos-15 fails to
+    # resolve package dependencies). Queue timeouts are handled by re-running the job.
+    runs-on: macos-26
     timeout-minutes: 330
     env:
       PROFILE: production
@@ -96,7 +92,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: folo-unsigned-ipa-${{ matrix.image }}
+          name: folo-unsigned-ipa
           path: |
             Folo-unsigned.ipa
             apps/mobile/ios/xcodebuild.log
@@ -110,10 +106,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -f Folo-unsigned.ipa ]; then
-            TAG="ipa-${GITHUB_RUN_NUMBER}-${{ matrix.image }}"
+            TAG="ipa-${GITHUB_RUN_NUMBER}"
             gh release create "$TAG" Folo-unsigned.ipa \
               --title "Folo unsigned IPA ${TAG}" \
-              --notes "Unsigned device build from ${GITHUB_SHA} (run ${GITHUB_RUN_NUMBER}, image ${{ matrix.image }})" || true
+              --notes "Unsigned device build from ${GITHUB_SHA} (run ${GITHUB_RUN_NUMBER})" || true
           else
             echo "no ipa produced, skip release"
           fi
